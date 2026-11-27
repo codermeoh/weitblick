@@ -328,6 +328,8 @@ dialog.sheet.is-closing::backdrop { animation: fade-out 320ms var(--ease-soft) b
     color-mix(in srgb, var(--glow) 70%, transparent) 0%,
     color-mix(in srgb, var(--bg) 82%, transparent) 55%,
     color-mix(in srgb, var(--bg) 94%, transparent) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   animation: levelup-in 1400ms var(--ease) both;
   cursor: pointer;
 }
@@ -367,6 +369,7 @@ dialog.sheet.is-closing::backdrop { animation: fade-out 320ms var(--ease-soft) b
 /* ---------- Kleine Statistik ---------- */
 .stat { display: grid; gap: 2px; }
 .stat-value {
+  font-variant-numeric: lining-nums;
   font-family: var(--font-serif);
   font-size: 2rem;
   font-weight: 500;
