@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Weitblick</title>
+  <meta name="description" content="Persönliches Life-Dashboard: Aufgaben, Ziele, Logbuch – ruhig, lokal, privat.">
+  <meta name="theme-color" content="#97afc1" id="meta-theme-color">
+  <meta name="color-scheme" content="light dark">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Weitblick">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="assets/fonts/cormorant-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/todo.css">
+  <link rel="stylesheet" href="css/goals.css">
+  <link rel="stylesheet" href="css/journal.css">
+  <link rel="stylesheet" href="css/path.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <div class="landscape" id="landscape" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#/heute" aria-label="Weitblick – zur Startseite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5 9 9l3.2 5 2.3-3.4 7 8.9z"/><path d="M7.6 11.4 9 9l1.6 2.5"/><circle cx="17.5" cy="5.5" r="1.6"/></svg>
+      <span>Weitblick</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Hauptnavigation"></nav>
+    <a class="level-chip" id="level-chip" href="#/weg" aria-label="Dein Weg: Stufe und Erfahrung"></a>
+  </header>
+
+  <main id="main" class="main" tabindex="-1"></main>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <div id="sr-announcer" class="sr-only" aria-live="polite"></div>
+
+  <noscript>
+    <div class="main"><div class="card"><p>Weitblick braucht JavaScript, um zu funktionieren.</p></div></div>
+  </noscript>
+</body>
+</html>
