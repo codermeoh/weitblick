@@ -17,7 +17,9 @@ export function escapeHTML(text) {
 export const raw = (value) => new SafeHTML(String(value));
 
 function renderValue(value) {
-  if (value == null || value === false || value === true) return '';
+  if (value == null) return '';
+  // Wahrheitswerte als Text (wichtig für aria-pressed="true"/"false")
+  if (typeof value === 'boolean') return String(value);
   if (value instanceof SafeHTML) return value.value;
   if (Array.isArray(value)) return value.map(renderValue).join('');
   return escapeHTML(value);

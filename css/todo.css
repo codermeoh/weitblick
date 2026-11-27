@@ -1,1 +1,306 @@
-﻿/* Platzhalter – wird in einem späteren Meilenstein ausgebaut */
+﻿/* ==========================================================================
+   Weitblick – Aufgaben
+   ========================================================================== */
+
+/* ---------- Kopf mit Horizont-Fortschritt ---------- */
+.todo-head { margin-bottom: var(--space-5); }
+.horizon {
+  position: relative;
+  height: 14px;
+  margin-top: var(--space-5);
+  max-width: 420px;
+}
+.horizon-line, .horizon-fill {
+  position: absolute;
+  left: 0; top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+.horizon-line { right: 0; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.horizon-fill {
+  height: 2px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--moss) 40%, transparent), var(--moss));
+  border-radius: 2px;
+  transition: width 1.4s var(--ease);
+}
+.horizon-sun {
+  position: absolute;
+  top: 50%;
+  width: 12px; height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: var(--warm);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--warm) 18%, transparent), 0 0 22px color-mix(in srgb, var(--warm) 60%, transparent);
+  transition: left 1.4s var(--ease);
+}
+.horizon-label { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--ink-soft); }
+
+.todo-toolbar { margin-bottom: var(--space-4); }
+
+/* ---------- Wochenleiste ---------- */
+.week-strip {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--paper);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+}
+.week-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  min-height: 44px;
+}
+.week-month { font-family: var(--font-serif); font-size: 1.25rem; }
+.week-strip-row { display: flex; align-items: center; gap: 2px; }
+.week-strip-row > .icon-btn { flex: none; width: 36px; }
+.week-days {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  list-style: none;
+  padding: 0;
+}
+.week-days .day {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 0 8px;
+  border-radius: 14px;
+  color: var(--ink-soft);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.week-days .day:hover { background: var(--accent-soft); }
+.week-days .wd { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.week-days .dn { font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.1; font-weight: 500; }
+.week-days .is-today .dn { color: var(--warm); }
+.week-days .is-past { opacity: 0.8; }
+.week-days .day[aria-current="date"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.week-days .day[aria-current="date"] .wd { color: color-mix(in srgb, var(--accent-ink) 75%, transparent); }
+.week-days .day[aria-current="date"] .dn { color: var(--accent-ink); }
+.day-ring { width: 18px; height: 18px; transform: rotate(-90deg); }
+.day-ring circle { fill: none; stroke-width: 3.2; }
+.day-ring .ring-bg { stroke: color-mix(in srgb, currentColor 18%, transparent); }
+.day-ring .ring-fg { stroke: var(--moss); stroke-linecap: round; transition: stroke-dashoffset 1.2s var(--ease); }
+.day[aria-current="date"] .ring-fg { stroke: var(--accent-ink); }
+.day.is-complete .ring-fg { stroke: var(--warm); }
+.day-ring-empty { width: 18px; height: 18px; display: grid; place-items: center; }
+.day-ring-empty::after { content: ""; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.25; }
+
+.date-jump { position: relative; display: inline-flex; }
+.date-jump input {
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 1px; height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}
+
+/* ---------- Schnelles Hinzufügen ---------- */
+.quick-add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  margin-bottom: var(--space-5);
+  border-radius: var(--radius);
+  background: var(--paper);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+}
+.quick-add-icon { color: var(--ink-faint); display: grid; }
+.quick-add-icon svg { width: 20px; height: 20px; }
+.quick-add .input { border-bottom-color: transparent; font-size: var(--fs-lg); }
+.quick-add .input:focus-visible { border-bottom-color: transparent; }
+.quick-add:focus-within { box-shadow: var(--shadow), 0 0 0 2px color-mix(in srgb, var(--focus) 40%, transparent); }
+
+/* ---------- Gruppen & Liste ---------- */
+.task-group {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius);
+  background: var(--paper);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+}
+.task-slot + .task-slot { margin-top: var(--space-3); }
+.group-head { padding: var(--space-2) var(--space-3) 0; }
+.group-title {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.group-head .group-title { padding: 0; }
+.group-hint { font-size: var(--fs-sm); color: var(--ink-soft); padding: 2px 0 var(--space-2); }
+.task-group > .group-hint { padding: 0 var(--space-3) var(--space-2); }
+.task-group.carried { background: color-mix(in srgb, var(--warm-soft) 60%, var(--paper)); }
+.task-group.is-faded { opacity: 0.75; box-shadow: none; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px dashed var(--paper-line); }
+
+.task-list { list-style: none; padding: 0; }
+.task {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: 6px 4px 6px 6px;
+  border-radius: 14px;
+  transition: background-color var(--dur) var(--ease);
+}
+.task + .task::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 56px; right: 12px;
+  height: 1px;
+  background: var(--paper-line);
+}
+.task:hover { background: color-mix(in srgb, var(--accent-soft) 60%, transparent); }
+.task-body { flex: 1; min-width: 0; display: grid; gap: 1px; padding: 6px 0; }
+.task-title {
+  position: relative;
+  justify-self: start;
+  font-size: var(--fs-lg);
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  /* Durchstreichen als gezeichnete Linie */
+  background-image: linear-gradient(var(--ink-faint), var(--ink-faint));
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0% 1px;
+  transition: color 900ms var(--ease), background-size 700ms var(--ease) 120ms;
+}
+.task.is-done .task-title { color: var(--ink-faint); background-size: 100% 1px; }
+.task.is-skipped .task-title { color: var(--ink-faint); font-style: italic; }
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  font-size: var(--fs-xs);
+  color: var(--ink-faint);
+}
+.meta-item { display: inline-flex; align-items: center; gap: 4px; }
+.meta-item svg { width: 13px; height: 13px; }
+.meta-note { display: block; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.task .ember { font-size: var(--fs-xs); }
+.task .ember svg { width: 13px; height: 13px; }
+.task-more { opacity: 0.6; }
+.task:hover .task-more, .task-more:focus-visible, .task-more[aria-expanded="true"] { opacity: 1; }
+.task.is-ghost { min-height: 40px; padding-left: var(--space-4); color: var(--ink-faint); }
+.task.is-ghost .task-title { font-size: var(--fs-md); color: var(--ink-faint); }
+
+/* ---------- Abhak-Kreis mit ruhiger Animation ---------- */
+.check {
+  position: relative;
+  flex: none;
+  width: 44px; height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.check svg { width: 30px; height: 30px; overflow: visible; }
+.check-ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 35%, transparent);
+  stroke-width: 1.4;
+  transition: stroke 600ms var(--ease);
+}
+.check:hover .check-ring { stroke: var(--moss); }
+.check-fill {
+  fill: var(--moss);
+  transform-origin: 16px 16px;
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 700ms var(--ease), opacity 500ms var(--ease);
+}
+.check-mark {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 600ms var(--ease) 250ms;
+}
+.check-ripple {
+  fill: none;
+  stroke: var(--moss);
+  stroke-width: 1;
+  opacity: 0;
+  transform-origin: 16px 16px;
+}
+.task.is-done .check-ring { stroke: var(--moss); }
+.task.is-done .check-fill { transform: scale(1); opacity: 1; }
+.task.is-done .check-mark { stroke-dashoffset: 0; }
+.task.just-done .check-ripple { animation: check-ripple 1300ms var(--ease) both; }
+.task.just-done { animation: task-glow 1600ms var(--ease) both; }
+.task.is-skipped .check-ring { stroke-dasharray: 3 4; }
+
+@keyframes check-ripple {
+  0% { opacity: 0.6; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.1); }
+}
+@keyframes task-glow {
+  0% { background-color: transparent; }
+  30% { background-color: color-mix(in srgb, var(--moss-soft) 100%, transparent); }
+  100% { background-color: transparent; }
+}
+
+/* ---------- Wochenansicht ---------- */
+.week-grid { display: grid; gap: var(--space-3); }
+@media (min-width: 720px) { .week-grid { grid-template-columns: repeat(2, 1fr); } }
+.week-day-card { padding: var(--space-3) var(--space-2) var(--space-2); }
+.week-day-card.is-today { box-shadow: var(--shadow), inset 3px 0 0 var(--warm); }
+.week-day-card.is-past { opacity: 0.86; }
+.wdc-head { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-3); }
+.wdc-title { display: flex; align-items: baseline; gap: var(--space-2); text-align: left; padding: 4px 0; }
+.wdc-title .serif { font-size: 1.3rem; }
+.wdc-title:hover .serif { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.wdc-empty { padding: var(--space-2) var(--space-3); }
+.wdc-add { margin: 2px 0 0 4px; }
+.task.is-compact { min-height: 44px; }
+.task.is-compact .task-title { font-size: var(--fs-md); }
+.task.is-compact .check svg { width: 24px; height: 24px; }
+.task.is-compact + .task.is-compact::before { left: 50px; }
+
+/* ---------- Routinen ---------- */
+.routines-head { margin-bottom: var(--space-5); align-items: flex-start; flex-wrap: wrap; }
+.routines-head p { flex: 1 1 260px; }
+.routine-list { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
+.routine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3) var(--space-4) var(--space-5);
+  background: var(--paper);
+}
+.routine-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.routine-title { font-size: var(--fs-lg); }
+.routine-streak { display: grid; justify-items: end; gap: 0; }
+
+/* ---------- Editor ---------- */
+.task-form .field + .field { margin-top: var(--space-5); }
+.segmented-full { display: flex; width: 100%; }
+.segmented-full button { flex: 1; justify-content: center; padding: 0 var(--space-2); }
+.form-error { color: var(--danger); margin-top: var(--space-4); }
