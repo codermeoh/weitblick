@@ -206,6 +206,7 @@ small, .small { font-size: var(--fs-sm); }
   outline-offset: 3px;
   border-radius: 6px;
 }
+[tabindex="-1"]:focus-visible { outline: none; }
 .sr-only {
   position: absolute !important;
   width: 1px; height: 1px;
