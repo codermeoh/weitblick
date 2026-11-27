@@ -1,1 +1,91 @@
-﻿/* Platzhalter – wird in einem späteren Meilenstein ausgebaut */
+﻿/* ==========================================================================
+   Weitblick – Weg (Stufe, Serien, Backup, Einstellungen)
+   ========================================================================== */
+
+.path-level { display: flex; align-items: center; gap: var(--space-5); }
+.path-roman {
+  font-family: var(--font-serif);
+  font-size: clamp(3.6rem, 2.6rem + 5vw, 6rem);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--warm);
+  letter-spacing: 0.04em;
+}
+.path-level h1 { font-size: var(--fs-2xl); }
+.path-level p { margin-top: var(--space-2); color: var(--ink-soft); }
+
+.path-ascent { padding: var(--space-4) var(--space-4) var(--space-4); }
+.ascent { width: 100%; height: auto; overflow: visible; }
+.ascent-ridge { fill: color-mix(in srgb, var(--moss) 9%, transparent); }
+.ascent-rest { fill: none; stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+.ascent-done {
+  fill: none;
+  stroke: var(--warm);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: m-draw 2.4s var(--ease) 200ms both;
+}
+.ascent-station circle { fill: var(--paper-solid); stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 1.4; }
+.ascent-station.is-reached circle { fill: var(--moss); stroke: var(--moss); }
+.ascent-station.is-current circle { fill: var(--warm); stroke: var(--paper-solid); stroke-width: 2; }
+.ascent-station text { font-family: var(--font-serif); font-size: 15px; fill: var(--ink-soft); }
+.ascent-station.is-current text { fill: var(--ink); font-weight: 600; }
+.ascent-climber { animation: fade-in 900ms var(--ease) 2.4s both; }
+.ascent-climber circle { fill: var(--warm); }
+.ascent-climber .glow { opacity: 0.22; animation: m-pulse 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.path-ascent-foot { margin-top: var(--space-2); padding: 0 var(--space-2); flex-wrap: wrap; }
+.path-ascent-foot .serif { font-size: 1.15rem; }
+
+.streak-card { display: grid; gap: var(--space-2); }
+.streak-title { font-size: 1.3rem; }
+.streak-value { font-family: var(--font-serif); line-height: 1; }
+.streak-value .num { font-size: 3rem; font-weight: 400; }
+.streak-unit { font-size: 1.2rem; color: var(--ink-soft); }
+.streak-card .ember svg { width: 22px; height: 22px; }
+
+.habit-streaks { list-style: none; margin-top: var(--space-4); padding: var(--space-2) var(--space-4); }
+.habit-streak {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "main ember" "dots dots";
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--paper-line);
+}
+.habit-streak:last-child { border-bottom: 0; }
+.habit-streak-main { grid-area: main; display: grid; }
+.habit-streak .history-dots { grid-area: dots; }
+.habit-streak .ember { grid-area: ember; font-size: var(--fs-md); }
+@media (min-width: 720px) {
+  .habit-streak { grid-template-columns: 1fr auto auto; grid-template-areas: "main dots ember"; }
+}
+.habit-streak-title { font-size: var(--fs-lg); }
+.habit-hint { margin-top: var(--space-4); }
+
+.history-dots { list-style: none; padding: 0; display: flex; gap: 4px; }
+.hd { width: 12px; height: 12px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+.hd-done { background: var(--moss); border-color: var(--moss); }
+.hd-skipped { border-style: dashed; }
+.hd-missed { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.hd-open { border-color: var(--warm); }
+.hd-none { border-color: transparent; background: color-mix(in srgb, var(--ink) 4%, transparent); transform: scale(0.5); }
+
+.xp-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.xp-table th, .xp-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--paper-line); }
+.xp-table thead th { font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.xp-table tbody th { font-weight: 400; }
+.xp-table .num { text-align: right; }
+.xp-table tfoot th, .xp-table tfoot td { border-bottom: 0; font-family: var(--font-serif); font-size: 1.3rem; font-weight: 500; }
+
+/* ---------- Backup & Einstellungen ---------- */
+.settings-list { display: grid; gap: var(--space-5); }
+.setting { display: grid; gap: var(--space-2); }
+.setting-title { font-size: var(--fs-md); font-weight: 500; }
+.backup-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+.backup-meta { margin-top: var(--space-3); }
+.danger-zone { border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); background: color-mix(in srgb, var(--danger) 5%, var(--paper)); }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.about { text-align: center; padding: var(--space-6) 0 0; }

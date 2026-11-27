@@ -101,11 +101,17 @@
   font-size: var(--fs-sm);
   color: var(--ink-soft);
 }
-.level-chip .lvl-ring { width: 30px; height: 30px; flex: none; }
+.level-chip:empty { display: none; }
+.level-chip:hover { color: var(--ink); }
+.level-chip .lvl-badge { position: relative; display: grid; place-items: center; width: 32px; height: 32px; flex: none; }
+.level-chip .lvl-ring { position: absolute; inset: 0; width: 32px; height: 32px; }
+.level-chip .lvl-ring-fg { transition: stroke-dashoffset 1.6s var(--ease); }
 .level-chip .lvl-num {
+  position: relative;
   font-family: var(--font-serif);
-  font-size: 1.05rem;
+  font-size: 0.78rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 .level-chip .lvl-title { display: none; }
