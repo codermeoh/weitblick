@@ -231,11 +231,17 @@ function currentHours(date = new Date()) {
 function themeFor(hours) {
   const pref = storage.peek('settings').theme || 'auto';
   if (pref === 'light' || pref === 'dark') return pref;
-  return hours >= 20.6 || hours < 5.8 ? 'dark' : 'light';
+  return hours >= 20.6 || hours < 6.3 ? 'dark' : 'light';
 }
 
 export function applyLight(date = new Date()) {
-  const hours = currentHours(date);
+  const realHours = currentHours(date);
+  const theme = themeFor(realHours);
+  // Feste Wahl (hell/dunkel) gegen die Uhrzeit: passendes Licht wählen, damit Text lesbar bleibt
+  const isNightSky = realHours >= 20.6 || realHours < 6.3;
+  let hours = realHours;
+  if (theme === 'dark' && !isNightSky) hours = 22.5;
+  if (theme === 'light' && isNightSky) hours = 9;
   const p = paletteAt(hours);
   const s = root.style;
   s.setProperty('--sky-top', p.sky[0]);
@@ -247,12 +253,11 @@ export function applyLight(date = new Date()) {
   s.setProperty('--mist', p.mist);
   s.setProperty('--glow', p.glow);
 
-  const theme = themeFor(hours);
   if (theme !== lastTheme) {
     root.dataset.theme = theme;
     lastTheme = theme;
   }
-  const phase = phaseOf(hours);
+  const phase = phaseOf(realHours);
   root.dataset.phase = phase;
   if (phase !== lastPhase) {
     lastPhase = phase;
@@ -326,11 +331,21 @@ export function initAmbience() {
     setupParallax();
   }
   applyMotionSetting();
-  applyLight();
-  // Licht alle zwei Minuten nachführen
+  applyInstant('none');
+  // Licht alle zwei Minuten nachführen (sehr langsamer Übergang)
   setInterval(() => applyLight(), 120000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) applyLight(); });
-  bus.on('data:settings', () => { applyMotionSetting(); applyLight(); });
+  // Nach längerer Pause oder geänderter Einstellung zügig angleichen, damit Text lesbar bleibt
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) applyInstant('fast'); });
+  bus.on('data:settings', () => { applyMotionSetting(); applyInstant('fast'); });
+}
+
+/** Licht sofort (Seitenstart) oder in kurzer Blende (Einstellungswechsel) setzen. */
+function applyInstant(mode) {
+  if (!landscapeEl) { applyLight(); return; }
+  landscapeEl.classList.remove('is-instant', 'is-fast');
+  landscapeEl.classList.add(mode === 'none' ? 'is-instant' : 'is-fast');
+  applyLight();
+  setTimeout(() => landscapeEl.classList.remove('is-instant', 'is-fast'), mode === 'none' ? 100 : 1800);
 }
 
 function applyMotionSetting() {

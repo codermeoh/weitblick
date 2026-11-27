@@ -16,6 +16,13 @@
     --mtn-far 90s linear, --mtn-mid 90s linear, --mtn-near 90s linear,
     --mist 90s linear, --glow 90s linear;
 }
+.landscape.is-instant { transition: none; }
+.landscape.is-fast {
+  transition:
+    --sky-top 1.6s ease, --sky-mid 1.6s ease, --sky-horizon 1.6s ease,
+    --mtn-far 1.6s ease, --mtn-mid 1.6s ease, --mtn-near 1.6s ease,
+    --mist 1.6s ease, --glow 1.6s ease;
+}
 .landscape svg {
   position: absolute;
   left: 0; bottom: 0;

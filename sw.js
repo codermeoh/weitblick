@@ -1,9 +1,9 @@
-/**
+﻿/**
  * Service Worker: macht Weitblick offline nutzbar.
  * Strategie: zuerst Netzwerk (immer aktuell), bei fehlender Verbindung Cache.
- * Es werden ausschließlich eigene Dateien zwischengespeichert.
+ * Es werden ausschlieÃŸlich eigene Dateien zwischengespeichert.
  */
-const CACHE = 'weitblick-v1';
+const CACHE = 'weitblick-v2';
 
 const SHELL = [
   './',
