@@ -11,6 +11,7 @@ import { bus } from '../core/bus.js';
 import { totalCompletions } from '../todo/todo-store.js';
 import { journalXPStats } from '../journal/journal-store.js';
 import { goalXPStats } from '../goals/goals-store.js';
+import { bucketXPStats } from '../bucket/bucket-store.js';
 
 /** Wie viel Erfahrung eine Handlung bringt. */
 export const XP_RULES = {
@@ -20,6 +21,8 @@ export const XP_RULES = {
   milestone: 40,
   goalDone: 120,
   weeklyReview: 30,
+  stage: 25,
+  bucket: 50,
 };
 
 /** Namen der Stufen – ein Weg vom Aufbruch bis zum Weitblick. */
@@ -72,6 +75,7 @@ export function xpBreakdown() {
   const tasks = totalCompletions();
   const j = journalXPStats();
   const g = goalXPStats();
+  const b = bucketXPStats();
   const parts = [
     { id: 'task', label: 'Erledigte Aufgaben', count: tasks, xp: tasks * XP_RULES.task },
     { id: 'journal', label: 'Logbuch-Einträge', count: j.entries, xp: j.entries * XP_RULES.journal },
@@ -79,6 +83,8 @@ export function xpBreakdown() {
     { id: 'goalEntry', label: 'Schritte zu Zielen', count: g.entries, xp: g.entries * XP_RULES.goalEntry },
     { id: 'milestone', label: 'Erreichte Meilensteine', count: g.milestones, xp: g.milestones * XP_RULES.milestone },
     { id: 'goalDone', label: 'Erreichte Gipfel', count: g.completed, xp: g.completed * XP_RULES.goalDone },
+    { id: 'stage', label: 'Erreichte Etappen', count: g.stages, xp: g.stages * XP_RULES.stage },
+    { id: 'bucket', label: 'Erlebtes (Bucket List)', count: b.done, xp: b.done * XP_RULES.bucket },
   ];
   return { parts, total: parts.reduce((s, p) => s + p.xp, 0) };
 }

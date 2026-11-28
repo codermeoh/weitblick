@@ -3,7 +3,7 @@
  * Strategie: zuerst Netzwerk (immer aktuell), bei fehlender Verbindung Cache.
  * Es werden ausschließlich eigene Dateien zwischengespeichert.
  */
-const CACHE = 'weitblick-v2';
+const CACHE = 'weitblick-v3';
 
 const SHELL = [
   './',

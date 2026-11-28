@@ -13,8 +13,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const cache = new Map();
 
 /** Geometrie eines Berges (gecacht pro Saat). */
-export function mountainGeometry(seed) {
-  if (cache.has(seed)) return cache.get(seed);
+export function mountainGeometry(seed, minLegs = 0) {
+  const cacheKey = `${seed}|${minLegs}`;
+  if (cache.has(cacheKey)) return cache.get(cacheKey);
   const rand = seededRandom(`berg-${seed}`);
 
   const peak = { x: 200 + (rand() - 0.5) * 80, y: 30 + rand() * 18 };
@@ -72,7 +73,8 @@ export function mountainGeometry(seed) {
   back.push({ x: W + 10, y: BASE });
 
   // Serpentinenpfad
-  const legs = 5 + Math.floor(rand() * 2);
+  // Mehr Etappen ergeben mehr Serpentinen und damit einen längeren Weg
+  const legs = Math.max(5 + Math.floor(rand() * 2), Math.min(minLegs, 14));
   const waypoints = [];
   const bottomY = BASE - 6;
   const topY = peak.y + 2;
@@ -94,7 +96,7 @@ export function mountainGeometry(seed) {
   }
 
   const geo = { peak, outline, shade, snow, back, trail, lengths, total: lengths[lengths.length - 1] };
-  cache.set(seed, geo);
+  cache.set(cacheKey, geo);
   return geo;
 }
 
@@ -152,12 +154,22 @@ function cairn(x, y, reached, label, hero) {
   </g>`;
 }
 
+/** Kleines Zeltlager als Etappe */
+function tent(x, y, reached, label, hero) {
+  const s = hero ? 1 : 0.8;
+  return `<g class="m-tent ${reached ? 'is-reached' : ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})">
+    ${label ? `<title>${escapeHTML(label)}</title>` : ''}
+    <path d="M-6.5 0 L0 -10 L6.5 0 Z"/>
+    <path class="m-tent-door" d="M-1.6 0 L0 -3.6 L1.6 0"/>
+  </g>`;
+}
+
 /**
  * SVG für ein Ziel.
  * opts: { hero, value, from (Anteil vorher, für Animation), milestones, complete, label }
  */
-export function mountainSVG({ id, fraction: f, from = 0, milestones = [], complete = false, hero = false, label = '' }) {
-  const geo = mountainGeometry(id);
+export function mountainSVG({ id, fraction: f, from = 0, milestones = [], complete = false, hero = false, label = '', legs = 0, marker = 'cairn' }) {
+  const geo = mountainGeometry(id, legs);
   const uidp = `${id}-${hero ? 'h' : 'c'}`;
   const pos = pointAt(geo, f);
   const done = [...geo.trail.slice(0, pos.index), { x: pos.x, y: pos.y }];
@@ -165,7 +177,7 @@ export function mountainSVG({ id, fraction: f, from = 0, milestones = [], comple
 
   const markers = milestones.map((m) => {
     const p = pointAt(geo, m.fraction);
-    return cairn(p.x, p.y, m.reached, m.label, hero);
+    return marker === 'tent' ? tent(p.x, p.y, m.reached, m.label, hero) : cairn(p.x, p.y, m.reached, m.label, hero);
   }).join('');
 
   const mistRand = seededRandom(`nebel-${id}`);

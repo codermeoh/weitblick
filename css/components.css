@@ -104,6 +104,7 @@
   color: var(--ink-soft);
 }
 .hint { font-size: var(--fs-xs); color: var(--ink-faint); }
+.label svg { display: inline-block; vertical-align: -3px; margin-right: 4px; }
 .input, .textarea, .select {
   width: 100%;
   min-height: 46px;

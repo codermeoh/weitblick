@@ -16,6 +16,7 @@ import { todoView } from './todo/todo-view.js';
 import { goalsView, goalDetailView } from './goals/goals-view.js';
 import { journalView } from './journal/journal-view.js';
 import { pathView } from './path/path-view.js';
+import { bucketView } from './bucket/bucket-view.js';
 import { initXP } from './xp/xp.js';
 
 const NAV = [
@@ -82,6 +83,7 @@ function boot() {
   addRoute('/aufgaben', todoView);
   addRoute('/aufgaben/:date', todoView);
   addRoute('/ziele', goalsView);
+  addRoute('/ziele/bucketliste', bucketView);
   addRoute('/ziele/:id', goalDetailView);
   addRoute('/logbuch', journalView);
   addRoute('/logbuch/:tab', journalView);

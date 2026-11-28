@@ -25,7 +25,8 @@ Daten liegen pro Gerät und Browser. Zum Übertragen: unter **Weg → Backup** e
 | --- | --- |
 | `js/core` | Storage, Datum, Router, Stimmung/Landschaft, UI-Bausteine |
 | `js/todo` | Aufgaben, Wiederholungen, Wochenansicht |
-| `js/goals` | Ziele und Gipfel-Visualisierung |
+| `js/goals` | Ziele (Zahl oder Etappen) und Gipfel-Visualisierung |
+| `js/bucket` | Bucket List |
 | `js/journal` | Logbuch, Zeitleiste, Archiv, Kompass, Wochenrückblick |
 | `js/xp` | Erfahrung, Stufen, Streaks |
 | `js/backup` | Export und Import |

@@ -11,7 +11,7 @@ import { taskRow } from '../todo/todo-view.js';
 import { getEntry, hasEntry, randomPastEntry, allEntries, getWeekly } from '../journal/journal-store.js';
 import { openEntrySheet } from '../journal/journal-common.js';
 import { weekSummary } from '../journal/journal-review.js';
-import { allGoals, currentValue, fraction, isComplete, formatValue } from '../goals/goals-store.js';
+import { allGoals, fraction, isComplete, progressText } from '../goals/goals-store.js';
 import { mountainFor } from '../goals/goals-view.js';
 import { levelInfo, XP_RULES } from '../xp/xp.js';
 import { allStreaks } from '../xp/streaks.js';
@@ -120,7 +120,7 @@ export const homeView = {
                   <span class="home-goal-art">${mountainFor(g)}</span>
                   <span class="home-goal-text">
                     <span class="home-goal-title">${g.title}</span>
-                    <span class="small muted num">${formatValue(currentValue(g), g.unit)} von ${formatValue(g.target, g.unit)} · ${Math.round(fraction(g) * 100)} %</span>
+                    <span class="small muted num">${progressText(g)} · ${Math.round(fraction(g) * 100)} %</span>
                   </span>
                 </a>`)}
             </div>
