@@ -3,7 +3,7 @@
  * Strategie: zuerst Netzwerk (immer aktuell), bei fehlender Verbindung Cache.
  * Es werden ausschließlich eigene Dateien zwischengespeichert.
  */
-const CACHE = 'weitblick-v3';
+const CACHE = 'weitblick-v4';
 
 const SHELL = [
   './',
@@ -20,12 +20,9 @@ const SHELL = [
   './js/app.js',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
-  './assets/fonts/cormorant-300.woff2',
-  './assets/fonts/cormorant-400.woff2',
-  './assets/fonts/cormorant-400-italic.woff2',
-  './assets/fonts/cormorant-500.woff2',
-  './assets/fonts/cormorant-600.woff2',
-  './assets/fonts/inter-var.woff2',
+  './assets/fonts/garamond-var.woff2',
+  './assets/fonts/garamond-var-italic.woff2',
+  './assets/fonts/figtree-var.woff2',
 ];
 
 self.addEventListener('install', (event) => {

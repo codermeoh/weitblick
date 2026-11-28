@@ -32,4 +32,4 @@ Daten liegen pro Gerät und Browser. Zum Übertragen: unter **Weg → Backup** e
 | `js/backup` | Export und Import |
 | `css` | Gestaltung pro Bereich |
 
-Schriften: Cormorant Garamond und Inter (SIL Open Font License, siehe `assets/fonts`).
+Schriften: EB Garamond und Figtree (SIL Open Font License, siehe `assets/fonts`).

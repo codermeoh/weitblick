@@ -4,7 +4,7 @@
 
 .home-hero { padding: var(--space-5) 0 var(--space-7); max-width: 720px; }
 @media (min-width: 900px) { .home-hero { padding: var(--space-6) 0 var(--space-8); } }
-.home-hero h1 { font-size: var(--fs-3xl); font-weight: 300; letter-spacing: -0.005em; margin-top: var(--space-2); }
+.home-hero h1 { font-size: var(--fs-3xl); font-weight: 400; letter-spacing: -0.01em; margin-top: var(--space-2); }
 .home-name { font-style: italic; font-weight: 400; }
 .home-line { margin-top: var(--space-4); font-family: var(--font-serif); font-size: 1.35rem; font-style: italic; color: var(--ink-soft); }
 

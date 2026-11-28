@@ -341,7 +341,7 @@ dialog.sheet.is-closing::backdrop { animation: fade-out 320ms var(--ease-soft) b
 .levelup .roman {
   font-family: var(--font-serif);
   font-size: clamp(4rem, 3rem + 6vw, 7rem);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   color: var(--accent);
   animation: levelup-num 2200ms var(--ease) both;

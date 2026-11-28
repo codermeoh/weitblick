@@ -6,7 +6,7 @@
 .path-roman {
   font-family: var(--font-serif);
   font-size: clamp(3.6rem, 2.6rem + 5vw, 6rem);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   color: var(--warm);
   letter-spacing: 0.04em;
@@ -75,7 +75,7 @@
 
 .xp-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .xp-table th, .xp-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--paper-line); }
-.xp-table thead th { font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.xp-table thead th { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-faint); }
 .xp-table tbody th { font-weight: 400; }
 .xp-table .num { text-align: right; }
 .xp-table tfoot th, .xp-table tfoot td { border-bottom: 0; font-family: var(--font-serif); font-size: 1.3rem; font-weight: 500; }
