@@ -17,7 +17,11 @@ export const DEFAULTS = {
   goals: () => ({ items: [] }),
   journal: () => ({ entries: {}, weekly: {}, tags: ['Disziplin', 'Gesundheit', 'Geld', 'Beziehungen', 'Kreativität', 'Arbeit', 'Innerer Frieden'] }),
   xp: () => ({ seenLevel: 1, bonus: [] }),
-  settings: () => ({ theme: 'auto', motion: 'auto', name: '', lastBackup: null }),
+  settings: () => ({
+    theme: 'auto', motion: 'auto', name: '', lastBackup: null,
+    sky: { time: 'auto', weather: 'clear', season: 'auto', sound: false, volume: 0.4 },
+  }),
+  bucket: () => ({ items: [], categories: ['Reisen', 'Erlebnisse', 'Lernen', 'Abenteuer', 'Kreativ', 'Menschen'] }),
   meta: () => ({ schema: SCHEMA_VERSION, createdAt: new Date().toISOString() }),
 };
 export const DATA_KEYS = Object.keys(DEFAULTS);

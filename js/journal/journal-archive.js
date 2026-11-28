@@ -2,13 +2,13 @@
  * Logbuch: durchsuchbares Archiv mit Filtern (Text, Tags, Zeitraum, Stimmung, Kompass).
  */
 import { html, render, qs, delegate, plural } from '../core/dom.js';
-import { icon, moodIcon, MOOD_LABELS } from '../core/icons.js';
+import { icon } from '../core/icons.js';
 import { todayISO, addDays, isISODate, formatDE } from '../core/dates.js';
 import { searchEntries, allTags, allEntries } from './journal-store.js';
-import { entryCard, openEntrySheet, MOODS } from './journal-common.js';
+import { entryCard, openEntrySheet } from './journal-common.js';
 
 // Filter bleiben während der Sitzung erhalten
-const filter = { q: '', tags: [], from: '', to: '', mood: null, favorites: false, preset: 'all' };
+const filter = { q: '', tags: [], from: '', to: '', favorites: false, preset: 'all' };
 
 const PRESETS = [
   { id: 'all', label: 'Alles' },
@@ -55,9 +55,8 @@ export function mountArchive(el) {
       </div>
 
       <div class="filter-block">
-        <span class="filter-label" id="f-mood">Stimmung</span>
-        <div class="chips" role="group" aria-labelledby="f-mood">
-          ${MOODS.map((m) => html`<button type="button" class="chip chip-mood mood-${m}" data-action="mood" data-mood="${m}" aria-pressed="${filter.mood === m}" aria-label="${MOOD_LABELS[m]}" title="${MOOD_LABELS[m]}">${moodIcon(m)}</button>`)}
+        <span class="filter-label" id="f-fav">Kompass</span>
+        <div class="chips" role="group" aria-labelledby="f-fav">
           <button type="button" class="chip" data-action="favorites" aria-pressed="${filter.favorites}">${icon('compass')}Nur Kompass</button>
         </div>
       </div>
@@ -70,7 +69,7 @@ export function mountArchive(el) {
   const drawResults = () => {
     const list = searchEntries(filter);
     const total = allEntries().length;
-    const active = filter.q || filter.tags.length || filter.mood || filter.favorites || filter.preset !== 'all';
+    const active = filter.q || filter.tags.length || filter.favorites || filter.preset !== 'all';
     render(results, html`
       <div class="section-head">
         <h2>${active ? plural(list.length, 'Treffer', 'Treffer') : 'Alle Einträge'}</h2>
@@ -115,15 +114,9 @@ export function mountArchive(el) {
       drawResults();
     },
     preset(btn) { applyPreset(btn.dataset.preset); drawResults(); },
-    mood(btn) {
-      const m = Number(btn.dataset.mood);
-      filter.mood = filter.mood === m ? null : m;
-      el.querySelectorAll('[data-action="mood"]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.mood) === filter.mood)));
-      drawResults();
-    },
     favorites(btn) { filter.favorites = !filter.favorites; btn.setAttribute('aria-pressed', String(filter.favorites)); drawResults(); },
     reset() {
-      Object.assign(filter, { q: '', tags: [], from: '', to: '', mood: null, favorites: false, preset: 'all' });
+      Object.assign(filter, { q: '', tags: [], from: '', to: '', favorites: false, preset: 'all' });
       mountArchiveAgain();
     },
     'open-entry'(btn) { openEntrySheet(btn.dataset.date, { onChange: drawResults }); },

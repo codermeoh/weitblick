@@ -6,6 +6,8 @@
 import { seededRandom, prefersReducedMotion } from './dom.js';
 import { storage } from './storage.js';
 import { bus } from './bus.js';
+import { initWeather, setWeather } from './weather.js';
+import { updateSound, armSound } from './sound.js';
 
 /* ------------------------------------------------------------------ */
 /* Lichtstimmungen als Stützpunkte über 24 Stunden                    */
@@ -110,6 +112,21 @@ function mistBand(rand, y, count, spread) {
   return out;
 }
 
+/** Wolkenbänder am Himmel (zweimal nebeneinander für endloses Ziehen) */
+function cloudBand() {
+  let out = '';
+  for (let copy = 0; copy < 2; copy++) {
+    // Gleiche Saat für beide Kopien, damit der Übergang nahtlos ist
+    const r2 = seededRandom('wolkenband');
+    for (let i = 0; i < 9; i++) {
+      const cx = copy * W + (i / 9) * W + r2() * 140;
+      const cy = 90 + r2() * 300;
+      out += `<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${(160 + r2() * 220).toFixed(0)}" ry="${(30 + r2() * 40).toFixed(0)}"/>`;
+    }
+  }
+  return out;
+}
+
 /** Ackerfurchen und ein einzelner Baum im Vordergrund (stille Farm) */
 function fieldLines(rand) {
   let out = '';
@@ -183,6 +200,17 @@ function buildLandscape() {
       <stop offset="0" stop-color="var(--mtn-near)" stop-opacity="0.96"/>
       <stop offset="1" stop-color="var(--mtn-near)" stop-opacity="1"/>
     </linearGradient>
+    <!-- Schneegrenze: weiß = Schnee sichtbar; die Höhe wird je nach Jahreszeit verschoben -->
+    <linearGradient id="snowline-grad" x1="0" y1="0" x2="0" y2="${H}" gradientUnits="userSpaceOnUse">
+      <stop class="snow-stop-a" offset="0.42" stop-color="#fff"/>
+      <stop class="snow-stop-b" offset="0.47" stop-color="#000"/>
+    </linearGradient>
+    <mask id="snow-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
+      <rect width="${W}" height="${H}" fill="url(#snowline-grad)"/>
+    </mask>
+    <filter id="cloud-blur" x="-30%" y="-100%" width="160%" height="300%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
   </defs>
 
   <g class="stars" fill="#f4efe2" style="opacity:0">${stars}</g>
@@ -192,8 +220,13 @@ function buildLandscape() {
     <circle class="celestial-disc" cx="0" cy="0" r="34" fill="var(--glow)" opacity="0.9"/>
   </g>
 
+  <g class="layer clouds" data-depth="0.008">
+    <g class="mist-drift slow"><g fill="var(--cloud)" filter="url(#cloud-blur)">${cloudBand()}</g></g>
+  </g>
+
   <g class="layer" data-depth="0.015">
     <path d="${far}" fill="url(#fade-far)" filter="url(#wc-edge)"/>
+    <path class="snowcap" d="${far}" fill="var(--snowcap)" mask="url(#snow-mask)" filter="url(#wc-edge)"/>
   </g>
   <g class="layer" data-depth="0.03">
     <g class="mist-drift slow"><g class="mist-breathe" fill="var(--mist)" opacity="0.7" filter="url(#wc-blur)">${mistBand(rand, 640, 7, 40)}</g></g>
@@ -203,6 +236,9 @@ function buildLandscape() {
   </g>
   <g class="layer" data-depth="0.06">
     <g class="mist-drift"><g class="mist-breathe" fill="var(--mist)" opacity="0.75" filter="url(#wc-blur)">${mistBand(rand, 770, 8, 50)}</g></g>
+  </g>
+  <g class="layer mist-extra" data-depth="0.07">
+    <g class="mist-drift slow"><g fill="var(--mist)" filter="url(#wc-blur)">${mistBand(rand, 720, 10, 120)}</g></g>
   </g>
   <g class="layer" data-depth="0.08">
     <path d="${near}" fill="url(#fade-near)" filter="url(#wc-edge)"/>
@@ -228,22 +264,124 @@ function currentHours(date = new Date()) {
   return date.getHours() + date.getMinutes() / 60;
 }
 
+/* Feste Tageszeiten, wenn sie manuell gewählt wurden */
+export const TIMES = {
+  auto: { label: 'Automatisch' },
+  morning: { label: 'Morgen', hours: 7.4 },
+  day: { label: 'Tag', hours: 12.5 },
+  dusk: { label: 'Dämmerung', hours: 19.3 },
+  night: { label: 'Nacht', hours: 23 },
+};
+
+/* Wetter: Grauton, mit dem Himmel und Berge überzogen werden */
+export const WEATHERS = {
+  clear: { label: 'Klar', gray: null, amt: 0, clouds: 0.08, mist: 0 },
+  clouds: { label: 'Wolken', gray: '#a9b1b7', amt: 0.26, clouds: 0.85, mist: 0.05 },
+  mist: { label: 'Nebel', gray: '#cfd3d2', amt: 0.38, clouds: 0.35, mist: 0.5 },
+  rain: { label: 'Regen', gray: '#86909a', amt: 0.4, clouds: 0.95, mist: 0.15 },
+  snow: { label: 'Schnee', gray: '#d6dadd', amt: 0.38, clouds: 0.75, mist: 0.2 },
+  storm: { label: 'Sturm', gray: '#6c7781', amt: 0.48, clouds: 1, mist: 0.1 },
+};
+
+/* Jahreszeiten: Farbe der Wiesen und Höhe der Schneegrenze (Anteil der Bildhöhe) */
+export const SEASONS = {
+  auto: { label: 'Automatisch' },
+  spring: { label: 'Frühling', near: '#7a925c', amt: 0.32, snowline: 0.445 },
+  summer: { label: 'Sommer', near: '#6b8652', amt: 0.28, snowline: 0.38 },
+  autumn: { label: 'Herbst', near: '#957f50', amt: 0.4, snowline: 0.425 },
+  winter: { label: 'Winter', near: '#dde2e4', nearDark: '#5c6871', amt: 0.6, snowline: 0.53 },
+};
+
+export function skySettings() {
+  const sky = storage.peek('settings').sky || {};
+  return {
+    time: TIMES[sky.time] ? sky.time : 'auto',
+    weather: WEATHERS[sky.weather] ? sky.weather : 'clear',
+    season: SEASONS[sky.season] ? sky.season : 'auto',
+    sound: !!sky.sound,
+    volume: typeof sky.volume === 'number' ? sky.volume : 0.4,
+  };
+}
+
+/** Jahreszeit nach Monat (Nordhalbkugel). */
+export function seasonFor(date = new Date()) {
+  const m = date.getMonth();
+  if (m === 11 || m <= 1) return 'winter';
+  if (m <= 4) return 'spring';
+  if (m <= 7) return 'summer';
+  return 'autumn';
+}
+
+const isNight = (hours) => hours >= 20.6 || hours < 6.3;
+
+/** Relative Helligkeit einer Farbe (0 = schwarz, 1 = weiß) */
+function luminance(hex) {
+  return hexToRgb(hex)
+    .map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; })
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+}
+
 function themeFor(hours) {
   const pref = storage.peek('settings').theme || 'auto';
   if (pref === 'light' || pref === 'dark') return pref;
-  return hours >= 20.6 || hours < 6.3 ? 'dark' : 'light';
+  return isNight(hours) ? 'dark' : 'light';
 }
 
 export function applyLight(date = new Date()) {
+  const sky = skySettings();
   const realHours = currentHours(date);
-  const theme = themeFor(realHours);
-  // Feste Wahl (hell/dunkel) gegen die Uhrzeit: passendes Licht wählen, damit Text lesbar bleibt
-  const isNightSky = realHours >= 20.6 || realHours < 6.3;
-  let hours = realHours;
-  if (theme === 'dark' && !isNightSky) hours = 22.5;
-  if (theme === 'light' && isNightSky) hours = 9;
+  const baseHours = sky.time === 'auto' ? realHours : TIMES[sky.time].hours;
+  let theme = themeFor(baseHours);
+  // Feste Wahl (hell/dunkel) gegen die Tageszeit: passendes Licht wählen, damit Text lesbar bleibt
+  let hours = baseHours;
+  if (theme === 'dark' && !isNight(baseHours)) hours = 22.5;
+  if (theme === 'light' && isNight(baseHours)) hours = 9;
   const p = paletteAt(hours);
+
+  const w = WEATHERS[sky.weather];
+  // Automatisch: wird der Himmel durch das Wetter (z. B. Sturm in der Dämmerung) zu dunkel,
+  // wechselt die Oberfläche auf dunkel, damit Schrift lesbar bleibt
+  if ((storage.peek('settings').theme || 'auto') === 'auto' && theme === 'light' && w.gray) {
+    const top = mix(p.sky[0], w.gray, w.amt);
+    const mid = mix(p.sky[1], w.gray, w.amt);
+    if ((luminance(top) + luminance(mid)) / 2 < 0.2) theme = 'dark';
+  }
+
+  // Wetter: Himmel und Berge mit einem passenden Grau überziehen
+  if (w.gray) {
+    const gray = theme === 'dark' ? mix(w.gray, '#0b1219', 0.72) : w.gray;
+    p.sky = p.sky.map((c) => mix(c, gray, w.amt));
+    p.mtn = p.mtn.map((c, i) => mix(c, gray, w.amt * (0.7 - i * 0.18)));
+    p.glow = mix(p.glow, gray, w.amt * 0.8);
+  }
+  if (w.mist) {
+    p.mtn = p.mtn.map((c, i) => mix(c, p.mist, w.mist * (0.85 - i * 0.25)));
+  }
+
+  // Jahreszeit: Wiesen färben, Schneegrenze verschieben
+  const seasonId = sky.season === 'auto' ? seasonFor(date) : sky.season;
+  const season = SEASONS[seasonId];
+  const nearTarget = theme === 'dark' ? (season.nearDark || mix(season.near, '#0b1219', 0.6)) : season.near;
+  p.mtn[2] = mix(p.mtn[2], nearTarget, season.amt);
+  const snowcap = mix('#f4f3ef', p.mtn[0], theme === 'dark' ? 0.55 : 0.1);
+  const cloud = theme === 'dark' ? mix(p.sky[1], '#c9d0d6', 0.25) : mix(p.sky[2], '#ffffff', 0.35);
+
   const s = root.style;
+  s.setProperty('--snowcap', snowcap);
+  s.setProperty('--cloud', cloud);
+  s.setProperty('--cloud-opacity', String(w.clouds));
+  s.setProperty('--mist-boost', String(w.mist));
+  root.dataset.weather = sky.weather;
+  root.dataset.season = seasonId;
+  if (landscapeEl) {
+    const a = landscapeEl.querySelector('.snow-stop-a');
+    const b = landscapeEl.querySelector('.snow-stop-b');
+    const line = season.snowline + (sky.weather === 'snow' ? 0.04 : 0);
+    a?.setAttribute('offset', (line - 0.05).toFixed(3));
+    b?.setAttribute('offset', line.toFixed(3));
+  }
+  bus.emit('ambience:sky', { ...sky, season: seasonId, theme });
+
   s.setProperty('--sky-top', p.sky[0]);
   s.setProperty('--sky-mid', p.sky[1]);
   s.setProperty('--sky-horizon', p.sky[2]);
@@ -257,7 +395,7 @@ export function applyLight(date = new Date()) {
     root.dataset.theme = theme;
     lastTheme = theme;
   }
-  const phase = phaseOf(realHours);
+  const phase = phaseOf(sky.time === 'auto' ? realHours : baseHours);
   root.dataset.phase = phase;
   if (phase !== lastPhase) {
     lastPhase = phase;
@@ -280,9 +418,12 @@ export function applyLight(date = new Date()) {
   const y = 600 - Math.sin(t * Math.PI) * 430;
   cel.setAttribute('transform', `translate(${x.toFixed(0)} ${y.toFixed(0)})`);
   disc.setAttribute('r', isSun ? '34' : '22');
-  disc.setAttribute('opacity', isSun ? '0.85' : '0.95');
+  // Hinter Wolken verblassen Sonne, Mond und Sterne
+  const veil = 1 - w.clouds * 0.85;
+  disc.setAttribute('opacity', ((isSun ? 0.85 : 0.95) * veil).toFixed(2));
+  cel.style.opacity = String(Math.max(0.15, veil));
   const starOpacity = theme === 'dark' ? 0.9 : (hours < 6.5 || hours > 20) ? 0.3 : 0;
-  stars.style.opacity = String(starOpacity);
+  stars.style.opacity = String(starOpacity * veil);
 }
 
 /* ------------------------------------------------------------------ */
@@ -329,7 +470,14 @@ export function initAmbience() {
   if (landscapeEl) {
     landscapeEl.innerHTML = buildLandscape();
     setupParallax();
+    initWeather(landscapeEl);
   }
+  // Wetter-Partikel und Geräusche folgen den Himmels-Einstellungen
+  bus.on('ambience:sky', (s) => {
+    setWeather(s.weather, { isDark: s.theme === 'dark' });
+    updateSound({ on: s.sound, weather: s.weather, volume: s.volume });
+  });
+  armSound(skySettings);
   applyMotionSetting();
   applyInstant('none');
   // Licht alle zwei Minuten nachführen (sehr langsamer Übergang)

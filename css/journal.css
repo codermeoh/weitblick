@@ -2,26 +2,6 @@
    Weitblick – Logbuch
    ========================================================================== */
 
-:root {
-  --mood-1: #56677a;  /* Sturm */
-  --mood-2: #7590a6;  /* Regen */
-  --mood-3: #9aa3a6;  /* Nebel */
-  --mood-4: #b69a6c;  /* Aufklarend */
-  --mood-5: #c08443;  /* Klarer Himmel */
-}
-:root[data-theme="dark"] {
-  --mood-1: #8fa2b6;
-  --mood-2: #a3bccd;
-  --mood-3: #b5bcbe;
-  --mood-4: #d4bc90;
-  --mood-5: #e3aa6b;
-}
-.mood-1 { --mood: var(--mood-1); }
-.mood-2 { --mood: var(--mood-2); }
-.mood-3 { --mood: var(--mood-3); }
-.mood-4 { --mood: var(--mood-4); }
-.mood-5 { --mood: var(--mood-5); }
-
 /* ---------- Bereichsnavigation ---------- */
 .journal-tabs {
   margin: 0 calc(var(--space-4) * -1) var(--space-6);
@@ -115,33 +95,6 @@ body.is-writing .topbar:focus-within, body.is-writing .nav:focus-within { opacit
 }
 .write-label .muted { text-transform: none; letter-spacing: 0; }
 
-/* Stimmung als Wetter */
-.mood-picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-2); }
-.mood-option { position: relative; cursor: pointer; }
-.mood-option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.mood-face {
-  display: grid;
-  place-items: center;
-  height: 64px;
-  border-radius: var(--radius);
-  background: var(--paper);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--mood);
-  border: 1px solid transparent;
-  transition: all var(--dur) var(--ease);
-}
-.mood-face svg { width: 30px; height: 30px; transition: transform var(--dur-slow) var(--ease); }
-.mood-name { display: block; margin-top: 6px; text-align: center; font-size: var(--fs-xs); color: var(--ink-faint); }
-.mood-option:hover .mood-face { border-color: color-mix(in srgb, var(--mood) 40%, transparent); }
-.mood-option input:checked + .mood-face {
-  background: color-mix(in srgb, var(--mood) 22%, var(--paper-solid));
-  border-color: var(--mood);
-  box-shadow: 0 6px 24px color-mix(in srgb, var(--mood) 30%, transparent);
-}
-.mood-option input:checked + .mood-face svg { transform: scale(1.12); }
-.mood-option input:checked ~ .mood-name { color: var(--ink); }
-.mood-option input:focus-visible + .mood-face { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 .tag-add { margin-top: var(--space-3); max-width: 280px; }
 .tag-add .input { min-height: 40px; font-size: var(--fs-sm); }
@@ -187,14 +140,10 @@ body.is-writing .topbar:focus-within, body.is-writing .nav:focus-within { opacit
 .entry-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-3); }
 mark { background: color-mix(in srgb, var(--warm) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 
-.mood-badge { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--mood); background: color-mix(in srgb, var(--mood) 14%, transparent); }
-.mood-badge svg { width: 18px; height: 18px; }
 
 /* ---------- Lesedialog ---------- */
 .sheet-reading { max-width: 640px; }
 .reading-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
-.mood-line { display: inline-flex; align-items: center; gap: 6px; color: var(--mood); font-size: var(--fs-sm); margin-right: var(--space-2); }
-.mood-line svg { width: 20px; height: 20px; }
 .reading-text {
   font-family: var(--font-serif);
   font-size: 1.35rem;
@@ -229,14 +178,14 @@ mark { background: color-mix(in srgb, var(--warm) 28%, transparent); color: inhe
 }
 .cal-day:hover:not([disabled]) { background: var(--accent-soft); }
 .cal-day[disabled] { color: var(--ink-faint); opacity: 0.45; cursor: default; }
-.cal-day.has-entry { background: color-mix(in srgb, var(--mood, var(--accent)) 20%, transparent); color: var(--ink); font-weight: 600; }
+.cal-day.has-entry { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--ink); font-weight: 600; }
 .cal-day.has-entry::after {
   content: "";
   position: absolute;
   bottom: 5px;
   width: 4px; height: 4px;
   border-radius: 50%;
-  background: var(--mood, var(--accent));
+  background: var(--accent);
 }
 .cal-day.is-favorite { box-shadow: inset 0 0 0 1.5px var(--warm); }
 .cal-day.is-today { outline: 1px solid var(--ink-faint); outline-offset: -1px; }
@@ -265,7 +214,7 @@ mark { background: color-mix(in srgb, var(--warm) 28%, transparent); color: inhe
   left: -24px; top: 22px;
   width: 11px; height: 11px;
   border-radius: 50%;
-  background: var(--mood, var(--paper-solid));
+  background: var(--accent);
   border: 2px solid var(--paper-solid);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
 }
@@ -280,9 +229,6 @@ mark { background: color-mix(in srgb, var(--warm) 28%, transparent); color: inhe
 .filter-block { display: grid; gap: var(--space-2); }
 .filter-label { font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
 .range-fields { margin-top: var(--space-2); }
-.chip-mood { color: var(--mood); padding: 0 10px; }
-.chip-mood svg { width: 18px; height: 18px; }
-.chip-mood[aria-pressed="true"] { background: var(--mood); border-color: var(--mood); color: var(--paper-solid); }
 .archive-list { display: grid; gap: var(--space-4); }
 
 /* ---------- Kompass ---------- */
@@ -338,19 +284,15 @@ mark { background: color-mix(in srgb, var(--warm) 28%, transparent); color: inhe
   place-items: center;
   width: 42px; height: 42px;
   border-radius: 50%;
-  color: var(--mood, var(--ink-soft));
-  background: color-mix(in srgb, var(--mood, var(--accent)) 16%, transparent);
+  color: var(--ink-soft);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   transition: transform var(--dur) var(--ease);
 }
 button.review-mood:hover { transform: translateY(-2px); }
 .review-mood svg { width: 22px; height: 22px; }
+.review-mood.is-favorite { color: var(--warm); background: var(--warm-soft); }
 .review-mood.is-empty { background: transparent; border: 1px dashed var(--paper-line); }
 .review-day.is-future .review-mood.is-empty { opacity: 0.4; }
-.mood-curve { width: 100%; height: auto; margin-top: var(--space-3); overflow: visible; }
-.mc-grid { stroke: var(--paper-line); stroke-width: 1; }
-.mc-line { fill: none; stroke: var(--warm); stroke-width: 2.2; stroke-linecap: round; }
-.mc-dot { fill: var(--mood); stroke: var(--paper-solid); stroke-width: 2; }
-.review-curve-hint { text-align: center; margin-top: var(--space-3); }
 .review-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); margin-top: var(--space-4); }
 @media (min-width: 720px) { .review-stats { grid-template-columns: repeat(4, 1fr); } }
 .review-stats .card { padding: var(--space-4) var(--space-5); }

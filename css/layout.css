@@ -33,7 +33,20 @@
 .landscape .mist-drift { animation: mist-drift 240s linear infinite; }
 .landscape .mist-drift.slow { animation-duration: 380s; animation-direction: reverse; }
 .landscape .mist-breathe { animation: mist-breathe 28s ease-in-out infinite alternate; }
-.landscape .celestial { transition: transform 120s linear, opacity 30s linear; }
+.landscape .celestial { transition: transform 120s linear, opacity 3s linear; }
+.landscape .clouds { opacity: var(--cloud-opacity, 0.1); transition: opacity 3s var(--ease-soft); }
+.landscape .mist-extra { opacity: calc(var(--mist-boost, 0) * 1.7); transition: opacity 3s var(--ease-soft); }
+.landscape .snowcap { opacity: 0.9; }
+.weather-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.weather-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 60% 20%, rgba(235, 240, 248, 0.55), rgba(235, 240, 248, 0) 70%);
+  opacity: 0;
+}
+.weather-flash.is-on { animation: flash 1.4s var(--ease-soft) both; }
+@keyframes flash { 0% { opacity: 0; } 8% { opacity: 0.8; } 16% { opacity: 0.2; } 24% { opacity: 0.6; } 100% { opacity: 0; } }
 .landscape .stars { transition: opacity 40s linear; }
 
 @keyframes mist-drift {
@@ -92,6 +105,23 @@
   color: var(--ink);
 }
 .brand svg { width: 26px; height: 26px; color: var(--accent); }
+
+.topbar-end { display: flex; align-items: center; gap: var(--space-2); }
+.sky-btn { opacity: 0.55; transition: opacity var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+.sky-btn:hover, .sky-btn:focus-visible { opacity: 1; }
+.sky-btn svg { width: 20px; height: 20px; }
+
+/* Himmels-Fenster: Hintergrund bleibt sichtbar für die Live-Vorschau */
+dialog.sheet.sheet-sky::backdrop, dialog.sheet.sheet-sky.is-closing::backdrop { background: rgba(20, 28, 36, 0.08); backdrop-filter: none; -webkit-backdrop-filter: none; }
+dialog.sheet.sheet-sky { max-height: min(70dvh, 720px); }
+@media (min-width: 680px) { dialog.sheet.sheet-sky { margin: auto var(--space-5) var(--space-5) auto; max-width: 440px; } }
+.sky-panel { display: grid; gap: var(--space-5); }
+.sky-label { font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: var(--space-2); }
+.sky-label .muted { text-transform: none; letter-spacing: 0; }
+.chip-icon svg { width: 18px; height: 18px; }
+.sky-sound-row { display: flex; align-items: center; gap: var(--space-4); }
+.range { flex: 1; accent-color: var(--accent); min-height: 44px; }
+.range[disabled] { opacity: 0.4; }
 
 /* Level-Anzeige oben rechts */
 .level-chip {

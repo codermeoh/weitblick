@@ -9,7 +9,7 @@ import {
   fromISO, MONTHS, diffDays,
 } from '../core/dates.js';
 import { allEntries, getEntry, hasEntry } from './journal-store.js';
-import { entryCard, openEntrySheet, moodBadge } from './journal-common.js';
+import { entryCard, openEntrySheet } from './journal-common.js';
 
 const PAGE = 40;
 
@@ -151,7 +151,7 @@ function renderCalendar(ym, today) {
             const future = iso > today;
             const label = `${formatLong(iso)}${has ? ', Eintrag vorhanden' : future ? '' : ', kein Eintrag'}`;
             return html`<td>
-              <button type="button" class="cal-day ${has ? 'has-entry' : ''} ${has && entry.mood ? `mood-${entry.mood}` : ''} ${iso === today ? 'is-today' : ''} ${entry?.favorite ? 'is-favorite' : ''}"
+              <button type="button" class="cal-day ${has ? 'has-entry' : ''} ${iso === today ? 'is-today' : ''} ${entry?.favorite ? 'is-favorite' : ''}"
                 data-action="cal-day" data-date="${iso}" aria-label="${label}" ${future ? 'disabled' : ''}>
                 <span>${fromISO(iso).getDate()}</span>
               </button>
@@ -179,7 +179,7 @@ function renderTimeline(entries) {
         <h2 class="tl-month-title"><span>${MONTHS[m - 1]}</span> <span class="muted">${y}</span></h2>
         <ol class="timeline" role="list">
           ${g.items.map((e) => html`
-            <li class="tl-item ${e.mood ? `mood-${e.mood}` : ''}" data-entry="${e.date}">
+            <li class="tl-item" data-entry="${e.date}">
               <span class="tl-dot" aria-hidden="true"></span>
               ${entryCard(e)}
             </li>`)}
@@ -188,4 +188,3 @@ function renderTimeline(entries) {
   })}`;
 }
 
-export { moodBadge };

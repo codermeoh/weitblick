@@ -2,12 +2,12 @@
  * Logbuch: Schreiben – ein stiller Ort mit viel Raum.
  */
 import { html, render, qs, delegate, plural } from '../core/dom.js';
-import { icon, moodIcon, MOOD_LABELS } from '../core/icons.js';
+import { icon } from '../core/icons.js';
 import { toast, floatXP, announce } from '../core/ui.js';
 import { navigate } from '../core/router.js';
 import { todayISO, formatLong, formatDE, relativeName, isISODate, isoWeekday } from '../core/dates.js';
 import { getEntry, hasEntry, saveEntry, toggleFavorite, allTags, addTag, echoes } from './journal-store.js';
-import { MOODS, entryCard, openEntrySheet } from './journal-common.js';
+import { entryCard, openEntrySheet } from './journal-common.js';
 import { XP_RULES } from '../xp/xp.js';
 
 const PROMPTS = [
@@ -21,8 +21,8 @@ const PROMPTS = [
 export function mountWrite(el, query) {
   const today = todayISO();
   const date = query.datum && isISODate(query.datum) && query.datum <= today ? query.datum : today;
-  const entry = getEntry(date) || { text: '', mood: null, tags: [], favorite: false };
-  const state = { text: entry.text, mood: entry.mood, tags: [...entry.tags] };
+  const entry = getEntry(date) || { text: '', tags: [], favorite: false };
+  const state = { text: entry.text, tags: [...entry.tags] };
   const prompt = PROMPTS[(isoWeekday(date) + Number(date.slice(-2))) % PROMPTS.length];
   const isToday = date === today;
   const rel = relativeName(date);
@@ -52,18 +52,6 @@ export function mountWrite(el, query) {
         <button type="button" class="btn btn-ghost btn-sm fav-toggle" data-action="favorite" aria-pressed="${entry.favorite}" ${state.text.trim() ? '' : 'disabled'}>
           ${icon('compass')}<span>${entry.favorite ? 'Kompass-Satz' : 'Als Kompass merken'}</span>
         </button>
-      </div>
-    </section>
-
-    <section class="write-section" aria-labelledby="mood-h">
-      <h2 id="mood-h" class="write-label">Wetter in dir <span class="muted">(optional)</span></h2>
-      <div class="mood-picker" role="radiogroup" aria-labelledby="mood-h">
-        ${MOODS.map((m) => html`
-          <label class="mood-option mood-${m}">
-            <input type="radio" name="mood" value="${m}" ${state.mood === m ? 'checked' : ''}>
-            <span class="mood-face">${moodIcon(m)}</span>
-            <span class="mood-name">${MOOD_LABELS[m]}</span>
-          </label>`)}
       </div>
     </section>
 
@@ -100,7 +88,7 @@ export function mountWrite(el, query) {
     if (!dirty) return;
     dirty = false;
     const hadText = hasEntry(date);
-    saveEntry(date, { text: state.text, mood: state.mood, tags: state.tags });
+    saveEntry(date, { text: state.text, tags: state.tags });
     const hasText = hasEntry(date);
     saveStateEl.textContent = hasText ? 'Gespeichert' : 'Wird automatisch gespeichert';
     favBtn.disabled = !hasText;
@@ -131,30 +119,11 @@ export function mountWrite(el, query) {
   area.addEventListener('blur', () => document.body.classList.remove('is-writing'));
 
   el.addEventListener('change', (e) => {
-    if (e.target.name === 'mood') {
-      const value = Number(e.target.value);
-      state.mood = value;
-      dirty = true;
-      save();
-    }
     if (e.target.id === 'write-date' && isISODate(e.target.value)) {
       save();
       navigate(e.target.value === today ? '/logbuch/schreiben' : `/logbuch/schreiben?datum=${e.target.value}`);
     }
   });
-  // Stimmung abwählen durch erneutes Klicken
-  el.addEventListener('click', (e) => {
-    const input = e.target.closest('.mood-option')?.querySelector('input');
-    if (!input || e.target !== input) return;
-    if (input.dataset.wasChecked === 'true') {
-      input.checked = false;
-      state.mood = null;
-      dirty = true;
-      save();
-    }
-    el.querySelectorAll('input[name="mood"]').forEach((r) => { r.dataset.wasChecked = String(r.checked); });
-  });
-  el.querySelectorAll('input[name="mood"]').forEach((r) => { r.dataset.wasChecked = String(r.checked); });
 
   const offClick = delegate(el, 'click', {
     'toggle-tag'(btn) {

@@ -50,7 +50,7 @@ export function saveEntry(iso, { text, mood, tags }) {
       createdAt: prev?.createdAt || now,
       updatedAt: now,
     };
-    if (!next.text.trim() && !next.mood && next.tags.length === 0 && !next.favorite) delete d.entries[iso];
+    if (!next.text.trim() && next.tags.length === 0 && !next.favorite) delete d.entries[iso];
     else d.entries[iso] = next;
   }, { source: 'journal' });
 }

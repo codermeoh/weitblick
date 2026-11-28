@@ -2,6 +2,7 @@
  * Weitblick – Einstiegspunkt: Stimmung, Navigation, Router, Offline-Modus.
  */
 import { initAmbience } from './core/ambience.js';
+import { openSkyPanel } from './core/sky-panel.js';
 import { addRoute, startRouter, refresh } from './core/router.js';
 import { bus } from './core/bus.js';
 import { storage } from './core/storage.js';
@@ -75,6 +76,7 @@ function registerServiceWorker() {
 function boot() {
   initAmbience();
   renderNav();
+  document.getElementById('sky-btn')?.addEventListener('click', () => openSkyPanel());
 
   addRoute('/heute', homeView);
   addRoute('/aufgaben', todoView);

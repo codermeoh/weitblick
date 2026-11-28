@@ -98,8 +98,6 @@ export const pathView = {
         }
       },
       import() { el.querySelector('#import-file')?.click(); },
-      theme(btn) { storage.update('settings', (s) => { s.theme = btn.dataset.value; }); draw(); },
-      motion(btn) { storage.update('settings', (s) => { s.motion = btn.dataset.value; }); draw(); },
       'remove-tag'(btn) {
         removeTag(btn.dataset.tag);
         toast(`Thema „${btn.dataset.tag}" entfernt. Bestehende Einträge behalten es.`);
@@ -167,8 +165,6 @@ function renderBackup() {
 
 function renderSettings() {
   const s = storage.peek('settings');
-  const themes = [{ value: 'auto', label: 'Nach Uhrzeit' }, { value: 'light', label: 'Hell' }, { value: 'dark', label: 'Dunkel' }];
-  const motions = [{ value: 'auto', label: 'Normal' }, { value: 'reduced', label: 'Reduziert' }];
   return html`
     <section class="section" aria-labelledby="settings-h">
       <div class="section-head"><h2 id="settings-h">Einstellungen</h2></div>
@@ -177,20 +173,7 @@ function renderSettings() {
           <label class="setting-title" for="setting-name">Dein Name</label>
           <input class="input" id="setting-name" value="${s.name || ''}" maxlength="40" placeholder="Für die Begrüßung (optional)" autocomplete="given-name">
         </div>
-        <div class="setting">
-          <span class="setting-title" id="set-theme">Stimmung</span>
-          <div class="segmented" role="group" aria-labelledby="set-theme">
-            ${themes.map((t) => html`<button type="button" data-action="theme" data-value="${t.value}" aria-pressed="${(s.theme || 'auto') === t.value}">${t.label}</button>`)}
-          </div>
-          <span class="hint">„Nach Uhrzeit" wird abends dunkel und morgens wieder hell.</span>
-        </div>
-        <div class="setting">
-          <span class="setting-title" id="set-motion">Bewegung</span>
-          <div class="segmented" role="group" aria-labelledby="set-motion">
-            ${motions.map((t) => html`<button type="button" data-action="motion" data-value="${t.value}" aria-pressed="${(s.motion || 'auto') === t.value}">${t.label}</button>`)}
-          </div>
-          <span class="hint">Reduziert schaltet Nebel, Parallax und Übergänge ab.</span>
-        </div>
+        <p class="hint">Tageszeit, Wetter, Jahreszeit, Hell/Dunkel und Geräusche stellst du oben über das Wolken-Symbol ein.</p>
         <div class="setting">
           <span class="setting-title" id="set-tags">Themen im Logbuch</span>
           <div class="chips" role="group" aria-labelledby="set-tags">

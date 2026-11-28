@@ -2,18 +2,13 @@
  * Logbuch: gemeinsame Bausteine (Eintragskarte, Lesedialog, Hervorhebung).
  */
 import { html, raw, escapeHTML, qs } from '../core/dom.js';
-import { icon, moodIcon, MOOD_LABELS } from '../core/icons.js';
+import { icon } from '../core/icons.js';
 import { openSheet, toast, confirmDialog } from '../core/ui.js';
 import { navigate } from '../core/router.js';
 import { formatDE, formatLong, relativeName } from '../core/dates.js';
 import { getEntry, toggleFavorite, deleteEntry, restoreEntry, normalize } from './journal-store.js';
 
-export const MOODS = [1, 2, 3, 4, 5];
 
-export function moodBadge(mood) {
-  if (!mood) return '';
-  return html`<span class="mood-badge mood-${mood}" title="${MOOD_LABELS[mood]}">${moodIcon(mood)}<span class="sr-only">Stimmung: ${MOOD_LABELS[mood]}</span></span>`;
-}
 
 export function dateLabel(iso) {
   const rel = relativeName(iso);
@@ -69,7 +64,6 @@ export function entryCard(entry, { query = '', full = false } = {}) {
         </button>
         <span class="entry-card-icons">
           ${entry.favorite ? html`<span class="fav-mark" title="Kompass-Satz">${icon('compass')}<span class="sr-only">Kompass-Satz</span></span>` : ''}
-          ${moodBadge(entry.mood)}
         </span>
       </header>
       <p class="entry-card-text ${full ? 'is-full' : ''}">${raw(highlight(body, query))}</p>
@@ -87,7 +81,6 @@ export function openEntrySheet(iso, { onChange } = {}) {
     body: html`
       <div class="reading">
         <div class="reading-meta">
-          ${entry.mood ? html`<span class="mood-line mood-${entry.mood}">${moodIcon(entry.mood)} ${MOOD_LABELS[entry.mood]}</span>` : ''}
           ${entry.tags.map((t) => html`<span class="tag">${t}</span>`)}
         </div>
         <p class="reading-text">${entry.text}</p>

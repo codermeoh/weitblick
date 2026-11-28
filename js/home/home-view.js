@@ -9,7 +9,7 @@ import { todayISO, formatLong, greeting, isoWeekday, formatDE, relativeName } fr
 import { tasksForDay, dayStats, toggleDone, getTask, slotIndex } from '../todo/todo-store.js';
 import { taskRow } from '../todo/todo-view.js';
 import { getEntry, hasEntry, randomPastEntry, allEntries, getWeekly } from '../journal/journal-store.js';
-import { openEntrySheet, moodBadge } from '../journal/journal-common.js';
+import { openEntrySheet } from '../journal/journal-common.js';
 import { weekSummary } from '../journal/journal-review.js';
 import { allGoals, currentValue, fraction, isComplete, formatValue } from '../goals/goals-store.js';
 import { mountainFor } from '../goals/goals-view.js';
@@ -73,7 +73,7 @@ export const homeView = {
               ${entry ? html`
                 <p class="home-journal-text">${entry.text.length > 220 ? entry.text.slice(0, 220).replace(/\s\S*$/, '') + ' …' : entry.text}</p>
                 <div class="row-between">
-                  ${moodBadge(entry.mood)}
+                  <span></span>
                   <a class="btn btn-ghost btn-sm" href="#/logbuch/schreiben">${icon('feather')}Weiterschreiben</a>
                 </div>` : html`
                 <p class="home-journal-prompt">Was habe ich heute gelernt?</p>

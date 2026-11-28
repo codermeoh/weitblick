@@ -2,7 +2,7 @@
  * Logbuch: Wochenrückblick – am Sonntag innehalten und zurückschauen.
  */
 import { html, render, qs, delegate, plural, raw } from '../core/dom.js';
-import { icon, moodIcon, MOOD_LABELS } from '../core/icons.js';
+import { icon } from '../core/icons.js';
 import { floatXP } from '../core/ui.js';
 import { navigate } from '../core/router.js';
 import {
@@ -82,20 +82,19 @@ export function mountReview(el, query) {
           : 'Ein Blick zurück auf eine vergangene Woche.'}</p>
       </header>
 
-      <section class="card review-week" aria-label="Stimmung der Woche">
+      <section class="card review-week" aria-label="Logbuch-Tage der Woche">
         <ol class="review-days" role="list">
           ${s.days.map((d, i) => {
             const e = hasEntry(d) ? getEntry(d) : null;
             return html`<li class="review-day ${d === today ? 'is-today' : ''} ${d > today ? 'is-future' : ''}">
               <span class="wd">${WEEKDAYS_SHORT[i]}</span>
-              ${e ? html`<button type="button" class="review-mood ${e.mood ? `mood-${e.mood}` : 'no-mood'}" data-action="open-entry" data-date="${d}" aria-label="${WEEKDAYS_SHORT[i]} ${formatDE(d)}: Eintrag lesen${e.mood ? `, Stimmung ${MOOD_LABELS[e.mood]}` : ''}">
-                    ${e.mood ? moodIcon(e.mood) : icon('feather')}
+              ${e ? html`<button type="button" class="review-mood ${e.favorite ? 'is-favorite' : ''}" data-action="open-entry" data-date="${d}" aria-label="${WEEKDAYS_SHORT[i]} ${formatDE(d)}: Eintrag lesen">
+                    ${icon(e.favorite ? 'compass' : 'feather')}
                   </button>`
                 : html`<span class="review-mood is-empty" aria-label="${formatDE(d)}: kein Eintrag"></span>`}
             </li>`;
           })}
         </ol>
-        ${moodCurve(s.days)}
       </section>
 
       <dl class="review-stats">
@@ -183,37 +182,5 @@ export function mountReview(el, query) {
   return () => { cleanupWriter?.(); off(); };
 }
 
-/** Sanfte Stimmungskurve über die Woche. */
-function moodCurve(days) {
-  const pts = days.map((d, i) => {
-    const e = getEntry(d);
-    return e && e.mood && e.text?.trim() ? { x: Math.round(((i + 0.5) / 7) * 600), y: 110 - (e.mood - 1) * 22, mood: e.mood } : null;
-  });
-  const valid = pts.filter(Boolean);
-  if (valid.length < 2) {
-    return html`<p class="small muted review-curve-hint">${valid.length ? 'Ab zwei Tagen mit Stimmung entsteht hier eine Kurve.' : 'Trage beim Schreiben eine Stimmung ein, dann entsteht hier deine Wetterkurve.'}</p>`;
-  }
-  // Glatte Linie durch vorhandene Punkte
-  let d = `M${valid[0].x} ${valid[0].y}`;
-  for (let i = 1; i < valid.length; i++) {
-    const a = valid[i - 1], b = valid[i];
-    const mx = (a.x + b.x) / 2;
-    d += ` C${mx} ${a.y} ${mx} ${b.y} ${b.x} ${b.y}`;
-  }
-  const area = `${d} L${valid[valid.length - 1].x} 130 L${valid[0].x} 130 Z`;
-  return html`
-    <svg class="mood-curve" viewBox="0 0 600 130" role="img" aria-label="Stimmungsverlauf der Woche">
-      <defs>
-        <linearGradient id="mc-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="var(--warm)" stop-opacity="0.22"/>
-          <stop offset="1" stop-color="var(--warm)" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      ${raw([1, 2, 3, 4, 5].map((m) => `<line x1="0" x2="600" y1="${110 - (m - 1) * 22}" y2="${110 - (m - 1) * 22}" class="mc-grid"/>`).join(''))}
-      <path d="${area}" fill="url(#mc-fill)"/>
-      <path d="${d}" class="mc-line"/>
-      ${raw(valid.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="4.5" class="mc-dot mood-${p.mood}"/>`).join(''))}
-    </svg>`;
-}
 
 export { navigate };

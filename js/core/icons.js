@@ -44,6 +44,12 @@ const PATHS = {
   archive: '<rect x="3.5" y="4" width="17" height="4.5" rx="1.2"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10M10 12.5h4"/>',
   review: '<path d="M4 19.5h16"/><path d="M6 16l3.5-4 3 2.5L18 8"/><circle cx="18" cy="8" r="1.2"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/>',
+  sky: '<circle cx="9" cy="8.5" r="3"/><path d="M9 3v1M3.5 8.5h1M5.1 4.6l.7.7M12.9 4.6l-.7.7"/><path d="M9.5 18.5h8a3.2 3.2 0 0 0 .3-6.4 4.4 4.4 0 0 0-8.3 1.3 2.6 2.6 0 0 0 0 5.1z"/>',
+  snow: '<path d="M12 3.5v17M4.6 7.75l14.8 8.5M4.6 16.25l14.8-8.5"/><path d="m9.8 4.5 2.2 2 2.2-2M9.8 19.5l2.2-2 2.2 2"/>',
+  sound: '<path d="M4 9.5h3l4.5-4v13l-4.5-4H4z"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19 13 11"/>',
+  tent: '<path d="M3 19.5 12 5l9 14.5z"/><path d="M12 5v14.5M9 19.5l3-5 3 5"/>',
+  bucket: '<path d="M5 7.5h14l-1.6 11.2a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8z"/><path d="M5 7.5a7 3 0 0 1 14 0"/><path d="M9.5 12.5l1.8 1.8 3.2-3.3"/>',
 };
 
 /* Stimmungen als Wetter: Sturm, Regen, Nebel, aufklarend, klarer Himmel */
